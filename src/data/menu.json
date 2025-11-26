@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "nombre": "Hawaiana",
+    "precio": 150.00,
+    "ingredientes": "Piña, Jamón, Queso Mozzarella"
+  },
+  {
+    "id": 2,
+    "nombre": "Pepperoni Clásica",
+    "precio": 165.00,
+    "ingredientes": "Pepperoni, Salami y Provolone"
+  },
+  {
+    "id": 3,
+    "nombre": "Vegetariana Gourmet",
+    "precio": 145.00,
+    "ingredientes": "Pimiento, Cebolla caramelizada, Champiñones"
+  }
+]

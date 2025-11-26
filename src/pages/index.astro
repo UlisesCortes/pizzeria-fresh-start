@@ -1,16 +1,26 @@
 ---
+// src/pages/index.astro
+// IMPORTACIONES: Rutas correctas a layouts, components y data
+import MainLayout from '../layouts/MainLayout.astro';
+import PizzaCard from '../components/PizzaCard.astro';
+import menu from '../data/menu.json'; // <-- ¡Importación JSON!
 
+const pizzasEnVenta = menu; // La data completa
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<MainLayout title="Menú Principal">
+    
+    <h1 class="text-4xl font-light text-center mb-12">Nuestro Menú de Pizzas Artesanales</h1>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        {pizzasEnVenta.map((pizza) => (
+            <PizzaCard 
+                nombre={pizza.nombre} 
+                precio={pizza.precio} 
+                ingredientes={pizza.ingredientes}
+            />
+        ))}
+
+    </div>
+</MainLayout>
