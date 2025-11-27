@@ -1,0 +1,60 @@
+---
+// src/components/BotonCheckout.astro
+// No recibe props, toda la lógica es en el cliente (JavaScript)
+---
+<div class="fixed bottom-4 right-4 z-50">
+    <button id="checkout-whatsapp" class="bg-blue-600 text-white p-4 rounded-full shadow-2xl transition duration-300 hover:bg-blue-700 font-bold text-lg hidden">
+        Finalizar Pedido (0 items) 📲
+    </button>
+</div>
+
+<script>
+    // Lógica para generar el mensaje de WhatsApp y manejar el botón.
+
+    const TELEFONO_NEGOCIO = '521234567890'; // <-- ¡Cambia esto por el número del cliente!
+
+    function renderCheckoutButton() {
+        const carritoString = localStorage.getItem('carritoPizzeria');
+        let carrito = carritoString ? JSON.parse(carritoString) : [];
+        const btn = document.getElementById('checkout-whatsapp');
+
+        if (carrito.length === 0) {
+            btn.classList.add('hidden');
+            return;
+        }
+
+        btn.classList.remove('hidden');
+        
+        // 1. Calcular el total y la cantidad de items
+        const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+        const totalPagar = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+
+        btn.textContent = `Finalizar Pedido (${totalItems} items) $${totalPagar.toFixed(2)} 📲`;
+        
+        // 2. Crear la URL de WhatsApp (al hacer clic)
+        btn.onclick = () => {
+            let mensaje = 'Hola, quisiera hacer el siguiente pedido:%0A%0A'; // %0A = Salto de línea
+
+            carrito.forEach(item => {
+                mensaje += `- ${item.cantidad} x ${item.nombre} ($${(item.precio * item.cantidad).toFixed(2)})%0A`;
+            });
+
+            mensaje += `%0A*TOTAL ESTIMADO: $${totalPagar.toFixed(2)}*%0A%0AGracias por confirmar la dirección y método de pago.`;
+
+            const url = `https://wa.me/${TELEFONO_NEGOCIO}?text=${mensaje}`;
+            window.open(url, '_blank');
+        };
+    }
+
+    // Inicializamos el botón al cargar la página
+    document.addEventListener('DOMContentLoaded', renderCheckoutButton);
+
+    // Actualizamos el botón cada vez que se agrega un item
+    document.querySelector('main').addEventListener('click', (e) => {
+        if (e.target.classList.contains('add-to-cart')) {
+            // Un pequeño retraso para asegurar que localStorage se ha actualizado
+            setTimeout(renderCheckoutButton, 100); 
+        }
+    });
+
+</script>

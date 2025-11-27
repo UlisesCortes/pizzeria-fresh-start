@@ -1,26 +1,70 @@
 ---
 // src/pages/index.astro
 // IMPORTACIONES: Rutas correctas a layouts, components y data
-import MainLayout from '../layouts/MainLayout.astro';
-import PizzaCard from '../components/PizzaCard.astro';
-import menu from '../data/menu.json'; // <-- ¡Importación JSON!
+import MainLayout from "../layouts/MainLayout.astro";
+import PizzaCard from "../components/PizzaCard.astro";
+import menu from "../data/menu.json"; // <-- ¡Importación JSON!
+import BotonCheckout from "../components/BotonCheckout.astro";
 
 const pizzasEnVenta = menu; // La data completa
 ---
 
 <MainLayout title="Menú Principal">
-    
-    <h1 class="text-4xl font-light text-center mb-12">Nuestro Menú de Pizzas Artesanales</h1>
-    
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        
-        {pizzasEnVenta.map((pizza) => (
-            <PizzaCard 
-                nombre={pizza.nombre} 
-                precio={pizza.precio} 
-                ingredientes={pizza.ingredientes}
-            />
-        ))}
+	<h1 class="text-4xl font-light text-center mb-12">
+		Nuestro Menú de Pizzas Artesanales
+	</h1>
 
-    </div>
+	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+		{
+			pizzasEnVenta.map((pizza) => (
+				<PizzaCard
+					nombre={pizza.nombre}
+					precio={pizza.precio}
+					ingredientes={pizza.ingredientes}
+				/>
+			))
+		}
+	</div>
+
+	<script>
+		// 1. FUNCIÓN PRINCIPAL: Agregar al carrito
+		function addToCart(e) {
+			// Obtenemos los datos del botón que fue clickeado
+			const id = e.currentTarget.dataset.id;
+			const nombre = e.currentTarget.dataset.nombre;
+			const precio = parseFloat(e.currentTarget.dataset.precio);
+
+			// 2. Cargar el carrito existente de localStorage
+			// Si no existe, inicializa un array vacío
+			const carritoString = localStorage.getItem("carritoPizzeria");
+			let carrito = carritoString ? JSON.parse(carritoString) : [];
+
+			// 3. Buscar si el producto ya existe para aumentar la cantidad
+			const itemExistente = carrito.find((item) => item.id === id);
+
+			if (itemExistente) {
+				itemExistente.cantidad += 1;
+			} else {
+				carrito.push({ id, nombre, precio, cantidad: 1 });
+			}
+
+			// 4. Guardar la nueva versión del carrito en localStorage
+			localStorage.setItem("carritoPizzeria", JSON.stringify(carrito));
+
+			alert(
+				`¡${nombre} agregado al carrito! Tienes ${carrito.length} productos diferentes.`,
+			);
+		}
+
+		// 5. ASIGNAR ESCUCHADORES (Listeners) a todos los botones
+		document.addEventListener("DOMContentLoaded", () => {
+			const botonesAgregar = document.querySelectorAll(".add-to-cart");
+			botonesAgregar.forEach((button) => {
+				button.addEventListener("click", addToCart);
+			});
+		});
+	</script>
+	<MainLayout title="Menú Principal">
+		<BotonCheckout />
+	</MainLayout>
 </MainLayout>
